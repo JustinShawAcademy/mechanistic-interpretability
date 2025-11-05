@@ -1,0 +1,22 @@
+project:
+  type: book
+
+book:
+  title: "TSFM Hackathon"
+  author: "Justin Shaw"
+  date: "2025-11-03"
+  chapters:
+    - index.qmd
+    - chapters/1.importing_pretrained_model.md
+
+
+format:
+  html:
+    theme:
+      dark: darkly
+      light: flatly
+  pdf:
+    documentclass: scrreprt
+
+
+

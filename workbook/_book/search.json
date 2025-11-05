@@ -1,0 +1,72 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "TSFM Hackathon",
+    "section": "",
+    "text": "Preface\nThis is a Quarto book.\nTo learn more about Quarto books visit https://quarto.org/docs/books.",
+    "crumbs": [
+      "Preface"
+    ]
+  },
+  {
+    "objectID": "chapters/1.importing_pretrained_model.html",
+    "href": "chapters/1.importing_pretrained_model.html",
+    "title": "Importing a Pre-Trained Model",
+    "section": "",
+    "text": "Installing Python Libaraies\nBefore we start training a model, we work on importing a small pretrained model so that we may test the steering vectors on them.\nAfter making the 1. Pre-Trained-TinyLlama directory, we create the virtual enviornments. Personally, this is my first time install dependencies using uv, hence I document all my steps below.\nfor getting started quickly:\nfor getting exact reproducibility",
+    "crumbs": [
+      "Importing a Pre-Trained Model"
+    ]
+  },
+  {
+    "objectID": "chapters/1.importing_pretrained_model.html#section",
+    "href": "chapters/1.importing_pretrained_model.html#section",
+    "title": "Importing a Pre-Trained Model",
+    "section": "",
+    "text": "In the test_tinyllama.py folder, we first set up foundational tools that make it possible to load and run a modern language model like TinyLlama.\nWe preparing the infrastructure to talk to the model — both at the language level (tokenization) and the computation level (tensor operations).\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\nimport torch\n\ntransformers: Is the Hugging Face library that provides pre-trained models and tokenizers for NLP tasks.\nAutoTokenizer: Automatically picks the correct tokenizer config. for the model name you give it.\nAutoModelForCausalLM: Loads pre-trained causal (chat/text-gen) model by giving ready-to-use neural network capable of text generation.\ntorch: Handles matrix math, GPU acceleration, and model execution.",
+    "crumbs": [
+      "Importing a Pre-Trained Model"
+    ]
+  },
+  {
+    "objectID": "chapters/1.importing_pretrained_model.html#installing",
+    "href": "chapters/1.importing_pretrained_model.html#installing",
+    "title": "Importing a Pre-Trained Model",
+    "section": "",
+    "text": "uv --version               # check if uv is installed\nuv venv                    # create virtual environment at: .venv\nsource .venv/bin/activate  # use Python interpreter and packages inside .venv/\n\n# install packages into .venv\nuv pip install uv pip install torch==2.2.2 transformers==4.39.3 accelerate==1.11.0 huggingface-hub==0.36.00 numpy==1.26.4 \n\nuv pip freeze &gt; requirements.txt            # Create a repoducible file \nuv pip compile requirements.txt -o uv.lock  # Lock dependices for best pactice \n\nNote: there is two options when installing the libs\n\n\nuv venv\nuv pip install -r requirements.txt\n\nuv venv\nuv pip sync uv.lock",
+    "crumbs": [
+      "Importing a Pre-Trained Model"
+    ]
+  },
+  {
+    "objectID": "chapters/1.importing_pretrained_model.html#installing-python-libaraies",
+    "href": "chapters/1.importing_pretrained_model.html#installing-python-libaraies",
+    "title": "Importing a Pre-Trained Model",
+    "section": "",
+    "text": "uv --version               # check if uv is installed\nuv venv                    # create virtual environment at: .venv\nsource .venv/bin/activate  # use Python interpreter and packages inside .venv/\n\n# install packages into .venv\nuv pip install torch==2.2.2 huggingface-hub==0.36.0 numpy==1.26.4 transformers==4.39.3 accelerate==1.11.0\n\nuv pip freeze &gt; requirements.txt            # Create a repoducible file \nuv pip compile requirements.txt -o uv.lock  # Lock dependices for best pactice \n\nNote: there is two options when installing the libs\n\n\nuv venv\nuv pip install -r requirements.txt\n\nuv venv\nuv pip sync uv.lock",
+    "crumbs": [
+      "Importing a Pre-Trained Model"
+    ]
+  },
+  {
+    "objectID": "chapters/1.importing_pretrained_model.html#coding",
+    "href": "chapters/1.importing_pretrained_model.html#coding",
+    "title": "Importing a Pre-Trained Model",
+    "section": "Coding",
+    "text": "Coding\nNow that we have the needed libaraies, we can start coding.",
+    "crumbs": [
+      "Importing a Pre-Trained Model"
+    ]
+  },
+  {
+    "objectID": "chapters/1.importing_pretrained_model.html#importing-the-model",
+    "href": "chapters/1.importing_pretrained_model.html#importing-the-model",
+    "title": "Importing a Pre-Trained Model",
+    "section": "Importing the Model",
+    "text": "Importing the Model\nNow that we have the needed libaraies, we can start importing our model.\nFor this section, we will be importing a “light” weight model called Tiny Llama, more specificly the TinyLlama-1.1B-Chat-v1.0 model version that will be able to preform inference on a M1/M2 CPU.\n find how add links to images.\n\nNote: You can test TinyLlama here\n\nWe import the model inside of test_tinyllama.py using a relativly small block of code:\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\nimport torch\n\nmodel_id = \"TinyLlama/TinyLlama-1.1B-Chat-v1.0\"\n\ndevice = torch.device(\"mps\" if torch.backends.mps.is_available() else \"cpu\")\n\ntokenizer = AutoTokenizer.from_pretrained(model_id)\n\nmodel = AutoModelForCausalLM.from_pretrained(\n    model_id,\n    torch_dtype=torch.float16,\n    device_map=None,\n    force_download=False\n).to(device)\n\nprompt = \"Explain why transformers are useful:\"\ninputs = tokenizer(prompt, return_tensors=\"pt\").to(model.device)\noutput = model.generate(**inputs, max_new_tokens=100, temperature=0.7)\n\nprint(tokenizer.decode(output[0], skip_special_tokens=True))\n\nLine by Line explination\n\n0. Removing\n\n\n1. Importing libraries\nIn the test_tinyllama.py folder, we first set up foundational tools that make it possible to load and run a modern language model like TinyLlama.\nWe preparing the infrastructure to talk to the model — both at the language level (tokenization) and the computation level (tensor operations).\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\nimport torch\n\ntransformers: Is the Hugging Face library that provides pre-trained models and tokenizers for NLP tasks.\nAutoTokenizer: Automatically picks the correct tokenizer config. for the model name you give it.\nAutoModelForCausalLM: Loads pre-trained causal (chat/text-gen) model by giving ready-to-use neural network capable of text generation.\ntorch: Handles matrix math, GPU acceleration, and model execution.\n\n\n\n2. Specifing the model and device\nmodel_id = \"TinyLlama/TinyLlama-1.1B-Chat-v1.0\"\ndevice = torch.device(\"mps\" if torch.backends.mps.is_available() else \"cpu\")\n\nmodel_id is the Hugging Face model repository ID.\n\nIt tells transformers where to download the pretrained weights and tokenizer files from. In this example, (https://huggingface.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0).\n\ndevice explicitly selects one backend, either MPS or CPU to prevent Accelerate from juggling layers between devices.\n\n\n\n3. Loading the tokenizer\ntokenizer = AutoTokenizer.from_pretrained(model_id)\n\nDownloads and loads the tokenizer configuration associated with that model.\nThe tokenizer converts raw text into numerical IDs (input_ids) that the model can read, and can later convert model outputs back into readable text.\n\n\n\n4. Loading the model\nmodel = AutoModelForCausalLM.from_pretrained(\n    model_id,\n    torch_dtype=torch.float16,\n    device_map=None\n    force_download=False\n).to(device)\n\nfrom_pretrained(): loads the pretrained weights (1.1 billion parameters for TinyLlama).\ntorch_dtype=torch.float16: loads weights in 16-bit precision — uses half the memory of 32-bit floats.\ndevice_map=None: Disables automatic offloading / sharding. Ensures all weights are loaded in one dtype, on one device.\nforce_download=False: Use the cached version of the model if it’s already downloaded. Don’t re-download anything.\n\n\n\n.to(device): Moves the model manually to the device we picked. Guarantees all layers are actually on MPS (or CPU) in the same format.\n\n\nNote: I was running into an error while using device_map=\"auto\".\n\n“device_map=‘auto’ gave too much freedom; Apple MPS needs strict control over dtype and device placement.”\n\n\n5. User prompt\nprompt = \"How do you prepair a fish?\"\n\nThe query for the model.\n\n\n\n6. Tokenize and move to the model’s device\ninputs = tokenizer(prompt, return_tensors=\"pt\").to(model.device)\n\nConverts the string into a PyTorch tensor (return_tensors=\"pt\").\nThen adds any required special tokens (like &lt;BOS&gt; or &lt;EOS&gt;).\n.to(model.device): Ensure everything is on the same backend (MPS or CPU).\n\nWithout it, PyTorch would try to do computations between mismatched devices which is not allowed.\n\n\n\n\n7. Generate text\noutput = model.generate(**inputs, max_new_tokens=100)\n\nmax_new_tokens=100: limits generation to 100 new tokens (roughly ~100 words).\nThe model outputs a tensor of token IDs representing the prompt + generated continuation.\n\n\n\n8. Decode and print readable text\nprint(tokenizer.decode(output[0], skip_special_tokens=True))\n\nConverts the generated token IDs back into normal text.\nskip_special_tokens=True removes artifacts like  or  tokens.",
+    "crumbs": [
+      "Importing a Pre-Trained Model"
+    ]
+  }
+]
